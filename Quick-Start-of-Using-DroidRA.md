@@ -1,20 +1,7 @@
-To launch DroidRA is easy, it 
-
-# Setup
-
-As the first step, you need to prepare the execution environment, which is simply easy, just create a directory called workspace, which will be used to store intermediate results.
+To launch DroidRA is easy, it takes two parameters as input: 1) the path of a given Android app; and 2) an Android sdk.
 
 ```
-mkdir workspace
-```
-
-# Launch DroidRA
-
-DroidRA takes two parameters as input: 1) the path of a given Android app; and 2) an Android framework sdk.
-
-
-```
-java -Xmx8g -jar DroidRA.jar $APP_PATH res/framework-android-17.jar
+java -Xmx8g -jar DroidRA.jar $APP_PATH $ANDROID_JAR_PATH
 ```
 
 # Case Study
@@ -26,11 +13,15 @@ The app we present in this case study is called [Reflection3.apk](https://github
 mkdir workspace
 
 //we download Reflection3.apk to the user space
-java -Xmx8g -jar DroidRA.jar ~/Reflection3.apk res/framework-android-17.jar 
+java -Xmx8g -jar DroidRA.jar ~/Reflection3.apk ~/android-platforms/android-18/android.jar
 ```
 
-After the execution, in the execution directory, you will see the reflection result file called droidra_Reflection3.apk_de.ecspride_v1.txt, where the file name is composed as droidra_FILENAME_PACKAGENAME_VERSION.txt.
-The context of this file is as follows:
+DroidRA will output the following three files:
+* droidra_Reflection3.apk_de.ecspride_v1.txt    //reflection result, cf. droidra_FILENAME_PACKAGENAME_VERSION.txt
+* refl.json    //reflection result in structural format
+* workspace_boosted_apps/Reflection3.apk    //the instrumented app version
+
+The context of droidra_Reflection3.apk_de.ecspride_v1.txt is as follows:
 ```
 de.ecspride.MainActivity/void onCreate(android.os.Bundle) : $r6 = virtualinvoke r0.<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>("getImei", $r5)
     0 : [getImei]
@@ -56,4 +47,48 @@ de.ecspride.MainActivity/void onCreate(android.os.Bundle) : virtualinvoke r21.<j
   declaringClass_method=de.ecspride.ReflectiveClass, name_method=setImei, 
 ```
 
-Except the aforementioned file, there are two more files generated, one is called "refl.json", which is simply a representation of the above file with structured presentations.
+The following execution log shows how the instrumented Jimple code looks like:
+
+```
+$r5 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>("de.ecspride.ReflectiveClass");
+
+        $r2 = virtualinvoke $r5.<java.lang.Class: java.lang.Object newInstance()>();
+
+        $i2 = staticinvoke <Alteration: int check(int)>(0);
+
+        if 1 == $i2 goto label02;
+
+        $r20 = new de.ecspride.ReflectiveClass;
+
+        virtualinvoke $r20.<de.ecspride.ReflectiveClass: void <init>()>();
+
+        $r2 = $r20;
+
+     label02:
+        $r6 = newarray (java.lang.Class)[1];
+
+     label03:
+        $r6[0] = class "java/lang/String";
+
+        $r7 = virtualinvoke $r5.<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>("setImei", $r6);
+
+     label04:
+        $r8 = newarray (java.lang.Object)[1];
+
+     label05:
+        $r8[0] = $r4;
+
+        $r19 = $r2;
+
+        virtualinvoke $r7.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>($r2, $r8);
+
+        $i1 = staticinvoke <Alteration: int check(int)>(0);
+
+        if 1 == $i1 goto label06;
+
+        $r17 = $r8[0];
+
+        $r18 = (java.lang.Object) $r17;
+
+        virtualinvoke $r19.<de.ecspride.ReflectiveClass: void setImei(java.lang.String)>($r18);
+```
