@@ -1,3 +1,4 @@
+This page shows a quick start of launching DroidRA.
 To launch DroidRA is easy, it takes two parameters as input: 1) the path of a given Android app; and 2) an Android sdk.
 
 ```
