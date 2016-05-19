@@ -92,3 +92,42 @@ $r5 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>(
 
         virtualinvoke $r19.<de.ecspride.ReflectiveClass: void setImei(java.lang.String)>($r18);
 ```
+
+We then send the instrumented app to IccTA, which now can report a data leak, where it previously cannot.
+The results of IccTA is:
+```
+[main] INFO soot.jimple.infoflow.Infoflow - - $r12 = virtualinvoke $r11.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>() on line 23 in method <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 	on Path: 
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r12 = virtualinvoke $r11.<android.telephony.TelephonyManager: java.lang.String getDeviceId()>()
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r16[0] = $r12
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r4 = $r16[0]
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r4 = (java.lang.Object) $r4
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r12 = (java.lang.String) $r4
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> virtualinvoke $r2.<de.ecspride.ReflectiveClass: void setImei(java.lang.String)>($r12)
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.ReflectiveClass: void setImei(java.lang.String)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r0.<de.ecspride.ReflectiveClass: java.lang.String imei> = $r1
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.ReflectiveClass: void setImei(java.lang.String)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r0 := @this: de.ecspride.ReflectiveClass
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r2 = (de.ecspride.ReflectiveClass) $r14
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r2 = (de.ecspride.ReflectiveClass) $r14
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r12 = virtualinvoke $r2.<de.ecspride.ReflectiveClass: java.lang.String getImei()>()
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.ReflectiveClass: java.lang.String getImei()>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> r1 = $r0.<de.ecspride.ReflectiveClass: java.lang.String imei>
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.ReflectiveClass: java.lang.String getImei()>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> return r1
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r4 = $r12
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> $r12 = (java.lang.String) $r4
+[main] INFO soot.jimple.infoflow.Infoflow - 	 -> <de.ecspride.MainActivity: void onCreate(android.os.Bundle)>
+[main] INFO soot.jimple.infoflow.Infoflow - 		 -> virtualinvoke $r17.<android.telephony.SmsManager: void sendTextMessage(java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)>("+49 1234", null, $r12, null, null)
+```
